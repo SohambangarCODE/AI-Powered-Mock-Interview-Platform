@@ -45,6 +45,7 @@ import { Skeleton, Spinner, LoadingState } from "@/components/ui/spinner";
 import { StatCard } from "@/components/ui/stat-card";
 import { useAuth } from "@/hooks/useAuth";
 import axiosInstance from "@/lib/axios";
+import { MAX_RESUME_SIZE_MB } from "@/lib/readiness";
 import {
   INTERVIEW_DOMAINS,
   difficultyMeta,
@@ -119,8 +120,8 @@ function ResumePanel({
       setError("Please upload a PDF or TXT file.");
       return;
     }
-    if (f.size > 5 * 1024 * 1024) {
-      setError("File must be under 5MB.");
+    if (f.size > MAX_RESUME_SIZE_MB * 1024 * 1024) {
+      setError(`File must be under ${MAX_RESUME_SIZE_MB}MB.`);
       return;
     }
     setFile(f);
@@ -288,7 +289,7 @@ function ResumePanel({
                     Drop your resume here
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    or click to browse · PDF, TXT · Max 5 MB
+                    or click to browse · PDF, TXT · Max {MAX_RESUME_SIZE_MB} MB
                   </p>
                 </div>
               )}

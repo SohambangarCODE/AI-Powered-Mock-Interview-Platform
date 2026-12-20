@@ -147,19 +147,20 @@ connectDB()
   });
 
 /* -------------------- Vercel Export ----------------------------------------- */
+// Production runs on Vercel, which imports this module and serves `app` as a
+// serverless function (see vercel.json). No app.listen() happens there.
 
 module.exports = app;
 
-/* -------------------- Long-running server (local dev, Render, etc.) ---------- */
+/* -------------------- Local Development (`npm run dev` / `npm start`) -------- */
 
 if (require.main === module) {
   const PORT = process.env.PORT || 5000;
 
   // Listen immediately and never exit on a database failure. The DB connection
   // is opened by the seed above and retried on every API request
-  // (ensureDatabaseConnection), so a bad MONGO_URI or an Atlas outage gives a
-  // clear 503 JSON response (with CORS headers) instead of a crash loop where
-  // the host's own error page breaks CORS for every request.
+  // (ensureDatabaseConnection), so a bad MONGO_URI gives a clear 503 JSON
+  // response instead of a dead server.
   app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
   });

@@ -7,7 +7,10 @@
 const multer = require("multer");
 const path = require("path");
 
-const MAX_FILE_SIZE_MB = 5;
+// Vercel rejects request bodies over 4.5 MB (413 FUNCTION_PAYLOAD_TOO_LARGE)
+// before Express sees them — with no CORS headers, so the browser would only
+// report a CORS error. 4 MB leaves room for the multipart overhead.
+const MAX_FILE_SIZE_MB = 4;
 
 // Only formats the extraction pipeline can genuinely read: PDF, or plain text.
 // A .docx would be accepted as a zip archive and analysed as binary garbage, so

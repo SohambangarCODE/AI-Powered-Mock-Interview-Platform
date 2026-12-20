@@ -615,7 +615,8 @@ export const EXPERIENCE_TYPE_LABEL: Record<string, string> = {
 // still the authority; this only spares the user a round trip.
 
 export const ACCEPTED_RESUME_EXTENSIONS = [".pdf", ".txt"];
-export const MAX_RESUME_SIZE_MB = 5;
+// Must stay below Vercel's 4.5 MB request-body limit; matches the backend.
+export const MAX_RESUME_SIZE_MB = 4;
 
 /** null when the file is acceptable, otherwise the reason it is not. */
 export function validateResumeFile(file: File): string | null {
