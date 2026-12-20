@@ -48,6 +48,14 @@ const signToken = (userID, jti) =>
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /**
+ * Emails are stored lowercased (see userModel). Lookups must match that, or a
+ * user who registered as "a@x.com" cannot log in as "A@x.com". Coercing to a
+ * string also stops a JSON body like {"email": {"$ne": null}} from reaching
+ * the query as a Mongo operator.
+ */
+const normalizeEmail = (email) => String(email ?? "").trim().toLowerCase();
+
+/**
  * Create and store a hashed token for email verification or password reset.
  * Invalidates any existing unused token of the same type for the same user.
  */
@@ -84,12 +92,12 @@ const registerUser = async (req, res) => {
         .json({ message: errors[0], errors });
     }
 
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: normalizeEmail(email) });
     if (existingUser) {
       return res.status(400).json({ message: "An account with this email already exists." });
     }
 
-    const newUser = new User({ name, email, password });
+    const newUser = new User({ name, email: normalizeEmail(email), password });
     await newUser.save();
 
     // Send verification email
@@ -138,7 +146,7 @@ const loginUser = async (req, res) => {
         .json({ message: "Email and password are required." });
     }
 
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: normalizeEmail(email) });
     if (!existingUser) {
       // Don't reveal whether the email exists
       return res.status(401).json({ message: "Invalid credentials." });
@@ -349,7 +357,7 @@ const resendVerification = async (req, res) => {
       return res.status(400).json({ message: "Email is required." });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizeEmail(email) });
 
     // Always respond the same way — don't leak whether the email exists
     if (!user || user.isEmailVerified) {
@@ -389,7 +397,7 @@ const forgotPassword = async (req, res) => {
       return res.status(400).json({ message: "Email is required." });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizeEmail(email) });
     if (user) {
       const rawToken = await issueToken(
         user._id,
@@ -692,6 +700,14 @@ const getLoginHistory = async (req, res) => {
 // Allows any authenticated user to switch their own role without needing an
 // Administrator account. Useful for development and multi-role demos.
 const switchRole = async (req, res) => {
+  // Self-service role switching lets ANY user become an Administrator, so it is
+  // off unless explicitly enabled (local dev / demos only — never production).
+  if (process.env.ALLOW_ROLE_SWITCH !== "true") {
+    return res.status(403).json({
+      message: "Role switching is disabled. Ask an Administrator to change your role.",
+    });
+  }
+
   try {
     const { role } = req.body;
     const validRoles = ["Student", "Mentor", "Administrator"];

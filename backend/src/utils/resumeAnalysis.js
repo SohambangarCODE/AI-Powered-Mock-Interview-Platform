@@ -39,7 +39,11 @@ async function extractResumeText(file) {
   }
 
   let text;
-  if (file.mimetype === "application/pdf") {
+  // Detect PDFs by their "%PDF" header too: some browsers send a valid .pdf as
+  // application/octet-stream, which would otherwise be read as UTF-8 garbage.
+  const looksLikePdf =
+    file.buffer?.subarray(0, 4).toString("latin1") === "%PDF";
+  if (file.mimetype === "application/pdf" || looksLikePdf) {
     try {
       text = await extractTextFromPDF(file.buffer);
     } catch (pdfError) {

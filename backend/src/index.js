@@ -1,5 +1,6 @@
 const express = require("express");
 require("dotenv").config();
+require("./config/env").validateEnv();
 
 const cors = require("cors");
 const helmet = require("helmet");
@@ -32,7 +33,10 @@ app.use(helmet());
 // CORS — restrict to known frontend origins
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "http://localhost:3000")
   .split(",")
-  .map((o) => o.trim());
+  // Browsers send Origin without a trailing slash; strip any so an entry like
+  // "https://site.vercel.app/" still matches.
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 
 app.use(
   cors({
@@ -41,6 +45,11 @@ app.use(
       if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes("*")) {
         callback(null, true);
       } else {
+        // Logged so a missing ALLOWED_ORIGINS entry is obvious in the host's logs.
+        console.warn(
+          `CORS blocked origin "${origin}". Allowed: ${allowedOrigins.join(", ")}. ` +
+            "Add it to ALLOWED_ORIGINS.",
+        );
         callback(new Error("Not allowed by CORS"));
       }
     },
@@ -72,25 +81,19 @@ app.get("/health", (req, res) => {
 
 /* -------------------- Database Middleware ------------------------------------ */
 
-let dbConnectionPromise;
-
+// connectDB() checks the live connection state on every call (cheap when
+// already connected), so a connection dropped between serverless invocations
+// is re-opened instead of being trusted forever via a cached promise.
 const ensureDatabaseConnection = async (req, res, next) => {
   try {
-    if (!dbConnectionPromise) {
-      dbConnectionPromise = connectDB();
-    }
-
-    await dbConnectionPromise;
-
+    await connectDB();
     next();
   } catch (error) {
-    console.error("Database connection failed:", error);
+    console.error("Database connection failed:", error.message);
 
-    dbConnectionPromise = null;
-
-    res.status(500).json({
+    res.status(503).json({
       success: false,
-      message: "Database connection failed",
+      message: "Database is unavailable. Please try again shortly.",
     });
   }
 };
@@ -111,12 +114,12 @@ app.use("/api/feedback",   ensureDatabaseConnection, feedbackRoutes);
 /* -------------------- Error Handler ----------------------------------------- */
 
 app.use((err, req, res, next) => {
-  console.error("Unhandled application error:", err);
-
-  // CORS errors
+  // CORS rejections are already logged (with the origin) in the cors() callback.
   if (err.message === "Not allowed by CORS") {
     return res.status(403).json({ success: false, message: "CORS policy violation." });
   }
+
+  console.error("Unhandled application error:", err);
 
   if (res.headersSent) {
     return next(err);
@@ -147,19 +150,22 @@ connectDB()
 
 module.exports = app;
 
-/* -------------------- Local Development ------------------------------------- */
+/* -------------------- Long-running server (local dev, Render, etc.) ---------- */
 
 if (require.main === module) {
   const PORT = process.env.PORT || 5000;
 
-  connectDB()
-    .then(() => {
-      app.listen(PORT, () => {
-        console.log(`Server is running on port ${PORT}`);
-      });
-    })
-    .catch((error) => {
-      console.error("Failed to start server:", error);
-      process.exit(1);
-    });
+  // Listen immediately and never exit on a database failure. The DB connection
+  // is opened by the seed above and retried on every API request
+  // (ensureDatabaseConnection), so a bad MONGO_URI or an Atlas outage gives a
+  // clear 503 JSON response (with CORS headers) instead of a crash loop where
+  // the host's own error page breaks CORS for every request.
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+
+  // A stray rejected promise must not take the whole server down.
+  process.on("unhandledRejection", (reason) => {
+    console.error("Unhandled promise rejection:", reason);
+  });
 }

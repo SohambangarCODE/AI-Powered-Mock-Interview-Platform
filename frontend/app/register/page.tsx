@@ -16,7 +16,7 @@ import React, { useState } from "react";
 import { CircleAlert } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
-const page = () => {
+const RegisterPage = () => {
   const { register, isLoading } = useAuth();
   const [formData, setFormData] = useState({
     name: "",
@@ -190,4 +190,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default RegisterPage;

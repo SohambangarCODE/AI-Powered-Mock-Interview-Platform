@@ -34,7 +34,8 @@ function getTransporter() {
 
 const FROM =
   process.env.EMAIL_FROM || "AI Assistant <noreply@ai-assistant.local>";
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
+// Trailing slashes stripped so links never come out as "https://site//verify-email".
+const FRONTEND_URL = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, "");
 
 // ── Internal send helper ──────────────────────────────────────────────────────
 

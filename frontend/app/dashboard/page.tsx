@@ -106,11 +106,9 @@ function ResumePanel({
     const allowedTypes = [
       "application/pdf",
       "text/plain",
-      "application/msword",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     ];
     const isTypeAllowed = allowedTypes.includes(f.type);
-    const allowedExtensions = [".pdf", ".txt", ".doc", ".docx"];
+    const allowedExtensions = [".pdf", ".txt"];
     const fileExtension =
       f.name?.substring(f.name?.lastIndexOf(".") ?? 0) || "";
     const isExtensionAllowed = allowedExtensions.some((ext) =>
@@ -118,7 +116,7 @@ function ResumePanel({
     );
 
     if (!isTypeAllowed && !isExtensionAllowed) {
-      setError("Please upload a PDF, DOC, DOCX, or TXT file.");
+      setError("Please upload a PDF or TXT file.");
       return;
     }
     if (f.size > 5 * 1024 * 1024) {
@@ -247,7 +245,7 @@ function ResumePanel({
               <input
                 ref={fileRef}
                 type="file"
-                accept=".pdf,.doc,.docx,.txt"
+                accept=".pdf,.txt"
                 className="hidden"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
@@ -290,7 +288,7 @@ function ResumePanel({
                     Drop your resume here
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    or click to browse · PDF, DOC, DOCX, TXT · Max 5 MB
+                    or click to browse · PDF, TXT · Max 5 MB
                   </p>
                 </div>
               )}
@@ -536,7 +534,7 @@ const TABS = [
   { id: "security", label: "Security", icon: ShieldCheck },
 ] as const;
 
-const page = () => {
+const DashboardPage = () => {
   const router = useRouter();
   const { isLoggedIn, isLoading: authLoading, user, role } = useAuth();
   const [ShowDomainSelector, setShowDomainSelector] = useState(false);
@@ -1032,5 +1030,5 @@ function MiniSparkline({ scores }: { scores: number[] }) {
     </svg>
   );
 }
-export default page;
+export default DashboardPage;
 

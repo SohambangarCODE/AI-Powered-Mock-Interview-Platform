@@ -8,6 +8,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { LoadingState } from "@/components/ui/spinner";
 import { RoleSwitcher } from "@/components/RoleSwitcher";
 
+const ROLE_SWITCHER_ENABLED =
+  process.env.NEXT_PUBLIC_ENABLE_ROLE_SWITCHER === "true";
+
 const SettingsPage = () => {
   const router = useRouter();
   const { isLoggedIn, isLoading: authLoading } = useAuth();
@@ -37,8 +40,8 @@ const SettingsPage = () => {
         />
 
         <div className="grid gap-8">
-          {/* Role Switcher — try all three dashboards */}
-          <RoleSwitcher />
+          {/* Role Switcher — dev/demo only. The backend must also set ALLOW_ROLE_SWITCH=true. */}
+          {ROLE_SWITCHER_ENABLED && <RoleSwitcher />}
           <SecurityPanel />
         </div>
       </div>
