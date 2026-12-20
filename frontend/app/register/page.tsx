@@ -1,5 +1,6 @@
 "use client";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -112,8 +113,7 @@ const RegisterPage = () => {
 
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
-                <Input
-                  type="password"
+                <PasswordInput
                   id="password"
                   name="password"
                   autoComplete="new-password"
@@ -124,14 +124,13 @@ const RegisterPage = () => {
                   minLength={8}
                 />
                 <p className="text-xs text-muted-foreground">
-                  At least 8 characters.
+                  At least 8 characters, with upper- and lowercase letters, a number and a symbol.
                 </p>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword">Confirm password</Label>
-                <Input
-                  type="password"
+                <PasswordInput
                   id="confirmPassword"
                   name="confirmPassword"
                   autoComplete="new-password"

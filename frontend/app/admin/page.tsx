@@ -1,5 +1,6 @@
 "use client";
 
+import { EMAIL_VERIFICATION_ENABLED } from "@/lib/features";
 import { useEffect, useState, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -234,7 +235,7 @@ function UserManagement({ currentUser }: { currentUser: any }) {
                   <th className="px-4 py-3 font-medium">Name</th>
                   <th className="px-4 py-3 font-medium">Email</th>
                   <th className="px-4 py-3 font-medium">Role</th>
-                  <th className="px-4 py-3 font-medium">Verified</th>
+                  {EMAIL_VERIFICATION_ENABLED && <th className="px-4 py-3 font-medium">Verified</th>}
                   <th className="px-4 py-3 font-medium">Joined</th>
                   <th className="px-4 py-3 font-medium">Change Role</th>
                 </tr>
@@ -252,11 +253,13 @@ function UserManagement({ currentUser }: { currentUser: any }) {
                       <td className="px-4 py-3">
                         <Badge className={`text-[11px] ${ROLE_BADGE[u.role] || ""}`}>{u.role}</Badge>
                       </td>
-                      <td className="px-4 py-3">
-                        <span className={u.isEmailVerified ? "text-success" : "text-muted-foreground"}>
-                          {u.isEmailVerified ? "✓" : "–"}
-                        </span>
-                      </td>
+                      {EMAIL_VERIFICATION_ENABLED && (
+                        <td className="px-4 py-3">
+                          <span className={u.isEmailVerified ? "text-success" : "text-muted-foreground"}>
+                            {u.isEmailVerified ? "✓" : "–"}
+                          </span>
+                        </td>
+                      )}
                       <td className="px-4 py-3 text-muted-foreground">{new Date(u.createdAt).toLocaleDateString()}</td>
                       <td className="px-4 py-3">
                         {isSelf ? (

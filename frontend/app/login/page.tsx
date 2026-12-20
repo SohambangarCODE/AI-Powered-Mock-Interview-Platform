@@ -1,5 +1,6 @@
 "use client";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -101,8 +102,7 @@ const LoginPage = () => {
                     Forgot password?
                   </Link>
                 </div>
-                <Input
-                  type="password"
+                <PasswordInput
                   id="password"
                   name="password"
                   autoComplete="current-password"

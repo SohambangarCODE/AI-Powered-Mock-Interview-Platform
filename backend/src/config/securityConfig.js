@@ -13,6 +13,12 @@ module.exports = {
   JWT_EXPIRY: "1d",
 
   // ── Email Verification ─────────────────────────────────────────────────────
+  // Off by default: sign-up logs the user straight in and no verification
+  // email is sent. The full flow (tokens, emails, /verify-email routes and
+  // page) is kept in the code — set EMAIL_VERIFICATION_ENABLED=true on the
+  // backend (and NEXT_PUBLIC_EMAIL_VERIFICATION_ENABLED=true on the frontend)
+  // to turn it back on.
+  EMAIL_VERIFICATION_ENABLED: process.env.EMAIL_VERIFICATION_ENABLED === "true",
   VERIFICATION_TOKEN_EXPIRY_HOURS: 24,
 
   // ── Password Reset ─────────────────────────────────────────────────────────

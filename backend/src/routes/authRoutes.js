@@ -22,6 +22,7 @@ const {
 
 const authMiddleware = require("../middleware/authMiddleware");
 const { passwordResetLimiter, authRateLimiter } = require("../middleware/rateLimitMiddleware");
+const { EMAIL_VERIFICATION_ENABLED } = require("../config/securityConfig");
 
 // ── Public routes ─────────────────────────────────────────────────────────────
 // authRateLimiter only on login/register — these are the brute-force targets.
@@ -29,9 +30,15 @@ const { passwordResetLimiter, authRateLimiter } = require("../middleware/rateLim
 router.post("/register", authRateLimiter, registerUser);
 router.post("/login", authRateLimiter, loginUser);
 
-// Email verification
-router.post("/verify-email", verifyEmail);
-router.post("/resend-verification", passwordResetLimiter, resendVerification);
+// Email verification — kept but switched off unless EMAIL_VERIFICATION_ENABLED=true
+const requireEmailVerificationEnabled = (req, res, next) => {
+  if (!EMAIL_VERIFICATION_ENABLED) {
+    return res.status(404).json({ message: "Email verification is disabled." });
+  }
+  next();
+};
+router.post("/verify-email", requireEmailVerificationEnabled, verifyEmail);
+router.post("/resend-verification", requireEmailVerificationEnabled, passwordResetLimiter, resendVerification);
 
 // Password reset (rate-limited)
 router.post("/forgot-password", passwordResetLimiter, forgotPassword);

@@ -118,8 +118,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     password,
                 });
 
-                // Registration no longer auto-logs in — redirect to verify email
-                // Store email for the verify-email page to use for resend
+                // Email verification off (default): the backend returns a
+                // token, so sign the new user straight in.
+                if (data.token) {
+                    setToken(data.token);
+                    setStoredUser(data.user);
+                    setTokenState(data.token);
+                    setUser(data.user);
+
+                    const userRole = (data.user?.role ?? "Student") as Role;
+                    router.push(ROLE_HOME[userRole] ?? "/dashboard");
+                    return;
+                }
+
+                // Email verification on: no token until the address is
+                // confirmed — store the email for the verify page's "resend".
                 if (typeof window !== "undefined") {
                     sessionStorage.setItem("pendingVerificationEmail", data.user.email);
                 }

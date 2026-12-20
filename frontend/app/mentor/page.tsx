@@ -1,5 +1,6 @@
 "use client";
 
+import { EMAIL_VERIFICATION_ENABLED } from "@/lib/features";
 import { useEffect, useState, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -76,9 +77,14 @@ function MentorOverview({
   return (
     <div className="space-y-8">
       {/* Stats strip */}
-      <section aria-label="Mentor statistics" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <section
+        aria-label="Mentor statistics"
+        className={`grid grid-cols-2 gap-4 ${EMAIL_VERIFICATION_ENABLED ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}
+      >
         <StatCard label="Total Students" value={loading ? "—" : total} sub="on the platform" icon={Users} />
-        <StatCard label="Verified" value={loading ? "—" : verified} sub="email confirmed" icon={UserCheck} tone="primary" />
+        {EMAIL_VERIFICATION_ENABLED && (
+          <StatCard label="Verified" value={loading ? "—" : verified} sub="email confirmed" icon={UserCheck} tone="primary" />
+        )}
         <StatCard label="Avg. Sessions" value="—" sub="per student" icon={TrendingUp} />
         <StatCard label="Feedback Given" value="—" sub="across all students" icon={MessageCircle} />
       </section>
@@ -168,7 +174,7 @@ function MentorOverview({
                   <p className="truncate text-xs text-muted-foreground">{s.email}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  {s.isEmailVerified && (
+                  {EMAIL_VERIFICATION_ENABLED && s.isEmailVerified && (
                     <Badge variant="outline" size="sm" className="border-success/25 bg-success/10 text-success hidden sm:flex">
                       Verified
                     </Badge>
@@ -286,7 +292,7 @@ function StudentList({
                   <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Clock className="size-3" aria-hidden />
                     Joined {new Date(s.createdAt).toLocaleDateString()}
-                    {s.isEmailVerified && (
+                    {EMAIL_VERIFICATION_ENABLED && s.isEmailVerified && (
                       <Badge variant="outline" size="sm" className="ml-1 border-success/25 bg-success/10 text-success">
                         Verified
                       </Badge>

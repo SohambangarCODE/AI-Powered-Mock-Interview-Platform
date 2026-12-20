@@ -33,6 +33,7 @@ const {
   MAX_FAILED_ATTEMPTS,
   LOCKOUT_DURATION_MINUTES,
   LOGIN_HISTORY_PAGE_SIZE,
+  EMAIL_VERIFICATION_ENABLED,
 } = require("../config/securityConfig");
 
 // ── JWT helpers ───────────────────────────────────────────────────────────────
@@ -100,14 +101,6 @@ const registerUser = async (req, res) => {
     const newUser = new User({ name, email: normalizeEmail(email), password });
     await newUser.save();
 
-    // Send verification email
-    const rawToken = await issueToken(
-      newUser._id,
-      "email_verification",
-      VERIFICATION_TOKEN_EXPIRY_HOURS
-    );
-    await sendVerificationEmail(email, rawToken);
-
     await recordEvent({
       userId: newUser._id,
       eventType: "register",
@@ -115,6 +108,36 @@ const registerUser = async (req, res) => {
       req,
       note: "Account created",
     });
+
+    // ── Email verification OFF (default): sign the new user straight in ──────
+    if (!EMAIL_VERIFICATION_ENABLED) {
+      const jti = generateJti();
+      const token = signToken(newUser._id, jti);
+      const sessionId = await createSession(newUser._id, req, jti);
+
+      return res.status(201).json({
+        message: "Account created! Welcome aboard.",
+        user: {
+          id: newUser._id,
+          name: newUser.name,
+          email: newUser.email,
+          role: newUser.role,
+          isEmailVerified: newUser.isEmailVerified,
+          createdAt: newUser.createdAt,
+        },
+        token,
+        sessionId,
+        requiresVerification: false,
+      });
+    }
+
+    // ── Email verification ON: send the link, user logs in afterwards ────────
+    const rawToken = await issueToken(
+      newUser._id,
+      "email_verification",
+      VERIFICATION_TOKEN_EXPIRY_HOURS
+    );
+    await sendVerificationEmail(email, rawToken);
 
     res.status(201).json({
       message:
